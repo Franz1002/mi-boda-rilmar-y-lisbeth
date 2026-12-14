@@ -6,17 +6,29 @@ envelope.addEventListener('click', () => {
   if (opened) return;
   opened = true;
 
+  intro.classList.add('opening');
   envelope.classList.add('open');
   if (navigator.vibrate) navigator.vibrate(30);
-  launchPetals(18);
+  setTimeout(() => launchPetals(22), 900);
 
   setTimeout(() => {
     intro.classList.add('is-hidden');
     document.body.classList.remove('locked');
-    // Aquí se enganchará la música en el siguiente commit
     document.dispatchEvent(new Event('invitation:opened'));
-  }, 2300);
+  }, 3200);
 });
+
+// Destellos dorados de fondo
+for (let i = 0; i < 22; i++) {
+  const s = document.createElement('i');
+  s.className = 'spark';
+  s.style.left = Math.random() * 100 + '%';
+  s.style.top = Math.random() * 100 + '%';
+  s.style.setProperty('--s', (3 + Math.random() * 5) + 'px');
+  s.style.animationDelay = (Math.random() * 4) + 's';
+  s.style.animationDuration = (3 + Math.random() * 3) + 's';
+  intro.appendChild(s);
+}
 
 function launchPetals(count) {
   for (let i = 0; i < count; i++) {
@@ -138,7 +150,7 @@ if (tick()) {
 }
 
 /* ----- Confirmar asistencia ----- */
-const SCRIPT_URL = 'PEGA_AQUI_LA_URL_DE_APPS_SCRIPT';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzJ4kx84W3arAiJLyMnHBinfUdPcG80scgXjXKKiUqQtcLMKW2JP1O5lCnZG_oOqknUeQ/exec';
 
 // Botones − / +
 document.querySelectorAll('.counter').forEach((counter) => {
