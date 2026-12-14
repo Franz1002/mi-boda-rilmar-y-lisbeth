@@ -77,3 +77,62 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
 
 document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+/* ----- Calendario de enero 2027 ----- */
+const YEAR = 2027, MONTH = 0, EVENT_DAY = 16; // MONTH 0 = enero
+const grid = document.getElementById('calendarGrid');
+
+['D', 'L', 'M', 'M', 'J', 'V', 'S'].forEach((d) =>
+  grid.insertAdjacentHTML('beforeend', `<span class="dow">${d}</span>`)
+);
+
+const firstWeekday = new Date(YEAR, MONTH, 1).getDay();
+const daysInMonth = new Date(YEAR, MONTH + 1, 0).getDate();
+
+for (let i = 0; i < firstWeekday; i++) grid.insertAdjacentHTML('beforeend', '<span></span>');
+for (let d = 1; d <= daysInMonth; d++) {
+  grid.insertAdjacentHTML(
+    'beforeend',
+    d === EVENT_DAY
+      ? `<span class="day day--event"><i>${d}</i></span>`
+      : `<span class="day">${d}</span>`
+  );
+}
+
+/* ----- Cuenta regresiva (hora de Bolivia, UTC-4) ----- */
+const TARGET = new Date('2027-01-16T15:00:00-04:00').getTime();
+const cd = {
+  d: document.getElementById('cd-d'),
+  h: document.getElementById('cd-h'),
+  m: document.getElementById('cd-m'),
+  s: document.getElementById('cd-s'),
+};
+const pad = (n) => String(n).padStart(2, '0');
+
+function setValue(el, value) {
+  if (el.textContent === value) return;
+  el.textContent = value;
+  el.classList.remove('pop');
+  void el.offsetWidth; // reinicia la animación
+  el.classList.add('pop');
+}
+
+function tick() {
+  const diff = TARGET - Date.now();
+
+  if (diff <= 0) {
+    document.getElementById('countdown').hidden = true;
+    document.getElementById('cd-done').hidden = false;
+    return false;
+  }
+
+  const s = Math.floor(diff / 1000);
+  setValue(cd.d, pad(Math.floor(s / 86400)));
+  setValue(cd.h, pad(Math.floor((s % 86400) / 3600)));
+  setValue(cd.m, pad(Math.floor((s % 3600) / 60)));
+  setValue(cd.s, pad(s % 60));
+  return true;
+}
+
+if (tick()) {
+  const timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
+}
