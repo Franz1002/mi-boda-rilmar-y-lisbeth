@@ -184,6 +184,52 @@
                 <small>Para subir fotos necesitas una cuenta de Google.</small>
             </div>
         </section>
+
+        <section class="section rsvp" id="confirmar">
+            <h2 class="title reveal">Confirma tu asistencia</h2>
+            <p class="rsvp__lead reveal">Por favor, confirma tu asistencia hasta el 31 de diciembre.</p>
+
+            <form class="rsvp__form reveal" id="rsvpForm" novalidate>
+                <label class="field">
+                    <span>Tu nombre (o el de tu familia)</span>
+                    <input type="text" name="nombre" autocomplete="name" maxlength="80" placeholder="Ej: Familia Pérez"
+                        required>
+                </label>
+
+                <div class="counter" data-min="1" data-max="10">
+                    <b>Adultos</b>
+                    <div class="counter__ctrl">
+                        <button type="button" data-step="-1" aria-label="Menos adultos">−</button>
+                        <output id="adultos">1</output>
+                        <button type="button" data-step="1" aria-label="Más adultos">+</button>
+                    </div>
+                </div>
+
+                <div class="counter" data-min="0" data-max="10">
+                    <b>Niños</b>
+                    <div class="counter__ctrl">
+                        <button type="button" data-step="-1" aria-label="Menos niños">−</button>
+                        <output id="ninos">0</output>
+                        <button type="button" data-step="1" aria-label="Más niños">+</button>
+                    </div>
+                </div>
+
+                <label class="field">
+                    <span>Mensaje para los novios (opcional)</span>
+                    <textarea name="mensaje" rows="3" maxlength="300" placeholder="Escribe unas palabras…"></textarea>
+                </label>
+
+                <input class="hp" type="text" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+                <p class="rsvp__error" id="rsvpError" hidden></p>
+                <button class="btn" type="submit" id="rsvpBtn">Confirmar asistencia</button>
+            </form>
+
+            <div class="rsvp__done" id="rsvpDone" hidden>
+                <p class="rsvp__done-title">¡Gracias!</p>
+                <p id="rsvpDoneText"></p>
+            </div>
+        </section>
     </main>
 
     <button class="music" id="music" aria-label="Música" aria-pressed="false">

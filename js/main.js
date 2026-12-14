@@ -136,3 +136,87 @@ function tick() {
 if (tick()) {
   const timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
 }
+
+/* ----- Confirmar asistencia ----- */
+const SCRIPT_URL = 'PEGA_AQUI_LA_URL_DE_APPS_SCRIPT';
+
+// Botones − / +
+document.querySelectorAll('.counter').forEach((counter) => {
+  const out = counter.querySelector('output');
+  const [minus, plus] = counter.querySelectorAll('button');
+  const min = +counter.dataset.min;
+  const max = +counter.dataset.max;
+
+  const render = (v) => {
+    out.textContent = v;
+    minus.disabled = v <= min;
+    plus.disabled = v >= max;
+  };
+  render(+out.textContent);
+
+  counter.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    render(Math.min(max, Math.max(min, +out.textContent + +btn.dataset.step)));
+    if (navigator.vibrate) navigator.vibrate(10);
+  });
+});
+
+// Envío del formulario
+const rsvpForm = document.getElementById('rsvpForm');
+const rsvpError = document.getElementById('rsvpError');
+const rsvpBtn = document.getElementById('rsvpBtn');
+
+function showError(msg) {
+  rsvpError.textContent = msg;
+  rsvpError.hidden = false;
+}
+
+function showThanks(nombre, adultos, ninos) {
+  const partes = [`${adultos} ${adultos === 1 ? 'adulto' : 'adultos'}`];
+  if (ninos) partes.push(`${ninos} ${ninos === 1 ? 'niño' : 'niños'}`);
+
+  document.getElementById('rsvpDoneText').textContent =
+    `${nombre}, recibimos tu confirmación para ${partes.join(' y ')}. ¡Nos vemos el 16 de enero!`;
+  rsvpForm.hidden = true;
+  document.getElementById('rsvpDone').hidden = false;
+  launchPetals(24);
+}
+
+rsvpForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  rsvpError.hidden = true;
+
+  const nombre = rsvpForm.nombre.value.trim();
+  const mensaje = rsvpForm.mensaje.value.trim();
+  const adultos = +document.getElementById('adultos').textContent;
+  const ninos = +document.getElementById('ninos').textContent;
+
+  if (rsvpForm.web.value) return;                 // trampa para bots
+  if (nombre.length < 3) {
+    showError('Por favor escribe tu nombre.');
+    rsvpForm.nombre.focus();
+    return;
+  }
+  if (SCRIPT_URL.includes('PEGA_AQUI')) {
+    showError('Falta conectar el formulario con Google Sheets.');
+    return;
+  }
+
+  rsvpBtn.disabled = true;
+  rsvpBtn.textContent = 'Enviando…';
+
+  try {
+    // no-cors: Google no devuelve respuesta legible, pero el dato sí se guarda
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: new URLSearchParams({ nombre, adultos, ninos, mensaje }),
+    });
+    showThanks(nombre, adultos, ninos);
+  } catch {
+    showError('No se pudo enviar. Revisa tu conexión e inténtalo otra vez.');
+    rsvpBtn.disabled = false;
+    rsvpBtn.textContent = 'Confirmar asistencia';
+  }
+});

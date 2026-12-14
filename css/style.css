@@ -359,3 +359,56 @@ body.locked .music{display:none}
   content:"";position:absolute;inset:0;border-radius:50%;
   border:2px solid var(--caramel);animation:ring 2.2s ease-out infinite;
 }
+/* Corrige que [hidden] pierda contra display:grid/flex (también arregla el contador del commit 5) */
+[hidden]{display:none!important}
+
+/* ----- Confirmar asistencia ----- */
+.rsvp{background:var(--bg)}
+.rsvp__lead{font-size:1.3rem;line-height:1.5;margin:-1rem 0 1.8rem}
+
+.rsvp__form,.rsvp__done{
+  max-width:360px;margin:0 auto;padding:1.6rem 1.3rem 1.8rem;
+  border-radius:18px;background:var(--paper);
+  border:1px solid rgba(193,154,120,.5);
+  box-shadow:0 14px 30px rgba(47,31,26,.12);
+}
+.rsvp__form{text-align:left}
+
+.field{display:block;margin-bottom:1.2rem}
+.field span{
+  display:block;margin-bottom:.4rem;
+  font-size:.8rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--caramel);
+}
+.field input,.field textarea{
+  width:100%;padding:.8rem 1rem;
+  font:inherit;font-size:1.15rem;color:var(--ink);
+  background:#fffaf1;border:1.5px solid rgba(193,154,120,.6);border-radius:12px;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.field input:focus,.field textarea:focus{border-color:var(--brown);box-shadow:0 0 0 4px rgba(193,154,120,.25)}
+.field textarea{resize:none}
+
+.counter{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.5rem 0 .9rem;margin-bottom:1rem;
+  border-bottom:1px solid rgba(193,154,120,.35);
+}
+.counter b{font-size:1.35rem;font-weight:600}
+.counter__ctrl{display:flex;align-items:center;gap:.9rem}
+.counter__ctrl button{
+  width:46px;height:46px;border:0;border-radius:50%;cursor:pointer;
+  font-size:1.7rem;line-height:1;color:var(--paper);background:var(--brown);
+  transition:transform .15s,opacity .2s;
+}
+.counter__ctrl button:active{transform:scale(.88)}
+.counter__ctrl button:disabled{opacity:.3}
+.counter output{min-width:2ch;text-align:center;font-size:1.8rem;font-weight:600}
+
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.rsvp__error{margin-bottom:.8rem;font-size:1.05rem;color:#9b2c2c}
+.rsvp__form .btn{display:block;width:100%;margin-top:.4rem}
+.btn:disabled{opacity:.6;cursor:wait}
+
+.rsvp__done{animation:rise .8s ease both}
+.rsvp__done-title{font-family:var(--font-script);font-size:3.4rem;line-height:1.1;color:var(--brown)}
+.rsvp__done p+p{font-size:1.3rem;line-height:1.5;margin-top:.5rem}
