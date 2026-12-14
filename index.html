@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Rilmar & Lisbeth | Nuestra boda</title>
     <meta name="theme-color" content="#f7ecdc">
-        
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -32,8 +32,25 @@
     </section>
 
     <main class="invitation" id="invitation">
-        <p style="text-align:center;padding:40vh 1rem">Aquí va la portada…</p>
+        <section class="hero" id="inicio">
+            <div class="hero__bg"></div>
+            <div class="hero__content">
+                <p class="hero__kicker">¡Nos casamos!</p>
+                <h1 class="hero__names">Rilmar <span>&amp;</span> Lisbeth</h1>
+                <p class="hero__date">Sábado · 16 · 01 · 2027</p>
+                <p class="hero__hint">Toca el corazón para pausar o reanudar nuestra canción</p>
+            </div>
+            <div class="hero__scroll" aria-hidden="true"></div>
+        </section>
     </main>
+
+    <button class="music" id="music" aria-label="Música" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+                d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6.1 5c2 0 3.4 1.1 4.3 2.4h3.2C14.5 6.1 15.9 5 17.9 5c3.4 0 5.2 3.4 3.7 6.8C19.5 16.4 12 21 12 21z" />
+        </svg>
+    </button>
+    <audio id="song" src="audio/cancion.mp3" loop preload="auto"></audio>
 
     <script src="js/main.js"></script>
 </body>

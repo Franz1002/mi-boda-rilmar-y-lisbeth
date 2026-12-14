@@ -30,3 +30,38 @@ function launchPetals(count) {
     setTimeout(() => p.remove(), 8500);
   }
 }
+
+/* ----- Música ----- */
+const song = document.getElementById('song');
+const musicBtn = document.getElementById('music');
+song.volume = 0.7;
+
+function setPlaying(on) {
+  musicBtn.classList.toggle('playing', on);
+  musicBtn.setAttribute('aria-pressed', on);
+}
+
+// Arranca dentro del mismo toque del sobre (los celulares lo exigen)
+envelope.addEventListener('click', () => {
+  song.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+});
+
+musicBtn.addEventListener('click', () => {
+  if (song.paused) {
+    song.play().then(() => setPlaying(true)).catch(() => {});
+  } else {
+    song.pause();
+    setPlaying(false);
+  }
+});
+
+// Si salen de la app, pausa; al volver, reanuda si estaba sonando
+let wasPlaying = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    wasPlaying = !song.paused;
+    song.pause();
+  } else if (wasPlaying) {
+    song.play().catch(() => {});
+  }
+});
