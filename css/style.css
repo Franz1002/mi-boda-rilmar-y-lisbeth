@@ -492,3 +492,23 @@ body.locked .music{display:none}
 .footer__text{max-width:20rem;margin:0 auto 1.4rem;font-size:1.3rem;line-height:1.5;font-style:italic}
 .footer__names{font-family:var(--font-script);font-size:2.6rem;line-height:1.1;color:var(--cream)}
 .footer small{display:block;margin-top:.5rem;letter-spacing:.3em;opacity:.75}
+/* ----- Iconos de sección ----- */
+.sec-icon{
+  display:grid;place-items:center;width:58px;height:58px;margin:0 auto 1rem;
+  border-radius:50%;color:var(--brown);background:#fffaf1;
+  border:1.5px solid var(--caramel);box-shadow:0 0 0 6px rgba(193,154,120,.18);
+}
+.sec-icon svg{width:28px;height:28px}
+
+/* ----- Itinerario con iconos ----- */
+.timeline{--icon:42px;padding-left:4rem}
+.timeline::before{left:calc(var(--icon)/2 - 1px);top:1.4rem;bottom:2.4rem}
+.tl__item::before{display:none}
+.tl__icon{
+  position:absolute;left:-4rem;top:.1rem;
+  width:var(--icon);height:var(--icon);
+  display:grid;place-items:center;border-radius:50%;
+  color:var(--paper);background:var(--brown);
+  box-shadow:0 0 0 5px var(--paper);
+}
+.tl__icon svg{width:22px;height:22px}

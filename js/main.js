@@ -288,3 +288,41 @@ document.getElementById('ics').addEventListener('click', () => {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+
+/* ----- Iconos ----- */
+const ICONS = {
+  heart:'<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6.1 5c2 0 3.4 1.1 4.3 2.4h3.2C14.5 6.1 15.9 5 17.9 5c3.4 0 5.2 3.4 3.7 6.8C19.5 16.4 12 21 12 21z"/>',
+  calendar:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  calendarPlus:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 13v5M9.5 15.5h5"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  shirt:'<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  camera:'<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  cross:'<path d="M12 3v18M7 8h10"/>',
+  glass:'<path d="M8 3h8l-.6 6a3.4 3.4 0 0 1-6.8 0L8 3z"/><path d="M12 12.4V20M8.5 21h7"/>',
+  dinner:'<path d="M6 3v7a2 2 0 0 0 4 0V3M8 3v18"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
+  music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  cake:'<path d="M4 21h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7z"/><path d="M4 17c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 12V9M12 6.5c-.8-1-.8-2 0-3 .8 1 .8 2 0 3z"/>',
+};
+
+const svg = (name) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
+// Icono encima del título de cada sección
+const SECTION_ICONS = {
+  '.parents':'heart', '#fecha':'calendar', '#lugar':'pin', '#itinerario':'clock',
+  '#vestimenta':'shirt', '#fotos':'camera', '#confirmar':'mail', '#agendar':'calendarPlus',
+};
+Object.entries(SECTION_ICONS).forEach(([selector, name]) => {
+  const title = document.querySelector(`${selector} .title`);
+  if (!title) return;
+  title.insertAdjacentHTML('beforebegin', `<span class="sec-icon reveal">${svg(name)}</span>`);
+  io.observe(title.previousElementSibling);
+});
+
+// Un icono por cada hora del itinerario
+const TL_ICONS = ['cross', 'glass', 'heart', 'dinner', 'music', 'cake'];
+document.querySelectorAll('.tl__item').forEach((li, i) => {
+  li.insertAdjacentHTML('afterbegin', `<span class="tl__icon">${svg(TL_ICONS[i])}</span>`);
+});
