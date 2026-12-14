@@ -76,7 +76,7 @@ const io = new IntersectionObserver((entries) => {
   });
 }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
 
-document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+document.querySelectorAll('.reveal, .draw').forEach((el) => io.observe(el));
 /* ----- Calendario de enero 2027 ----- */
 const YEAR = 2027, MONTH = 0, EVENT_DAY = 16; // MONTH 0 = enero
 const grid = document.getElementById('calendarGrid');

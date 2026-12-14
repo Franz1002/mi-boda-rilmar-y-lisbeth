@@ -290,3 +290,51 @@ body.locked .music{display:none}
 }
 
 @keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+
+/* ----- Itinerario ----- */
+.schedule{background:var(--paper)}
+
+.timeline{
+  position:relative;list-style:none;
+  max-width:340px;margin:0 auto;padding-left:2.6rem;text-align:left;
+}
+.timeline::before{
+  content:"";position:absolute;left:.7rem;top:.6rem;bottom:.6rem;width:2px;
+  background:linear-gradient(var(--caramel),var(--brown));
+  transform:scaleY(0);transform-origin:top;
+  transition:transform 2.6s ease;
+}
+.timeline.in::before{transform:scaleY(1)}
+
+.tl__item{position:relative;margin-bottom:1.9rem}
+.tl__item:last-child{margin-bottom:0}
+.tl__item:nth-child(2){transition-delay:.15s}
+.tl__item:nth-child(3){transition-delay:.3s}
+.tl__item:nth-child(4){transition-delay:.45s}
+.tl__item:nth-child(5){transition-delay:.6s}
+.tl__item:nth-child(6){transition-delay:.75s}
+
+.tl__item::before{
+  content:"";position:absolute;top:.55rem;left:calc(-1.9rem - 6px);
+  width:14px;height:14px;border-radius:50%;
+  background:var(--paper);border:3px solid var(--brown);
+  box-shadow:0 0 0 4px rgba(193,154,120,.25);
+}
+.tl__item time{display:block;font-size:1.8rem;font-weight:600;line-height:1.1;color:var(--brown)}
+.tl__item p{font-size:1.3rem;line-height:1.3}
+
+/* ----- Código de vestimenta ----- */
+.dress__card{
+  max-width:320px;margin:0 auto;padding:2rem 1.5rem 2.2rem;
+  border-radius:18px;background:var(--paper);
+  border:1px solid rgba(193,154,120,.5);
+  box-shadow:0 14px 30px rgba(47,31,26,.12);
+}
+.dress__card svg{width:54px;height:54px;color:var(--caramel);animation:sway 4s ease-in-out infinite;transform-origin:50% 0}
+.dress__code{
+  margin:.4rem 0 .6rem;
+  font-family:var(--font-script);font-size:3.4rem;line-height:1;color:var(--brown);
+}
+.dress__note{font-size:1.25rem;line-height:1.45}
+
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
