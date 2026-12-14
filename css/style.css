@@ -247,3 +247,46 @@ body.locked .music{display:none}
 .countdown__done{font-family:var(--font-script);font-size:2.4rem;color:var(--brown);margin-top:1rem}
 
 @keyframes pop{0%{transform:scale(1.25);opacity:.4}100%{transform:scale(1);opacity:1}}
+/* ----- Ceremonia y recepción ----- */
+.venue__photo{
+  width:100%;aspect-ratio:3/2;margin:0 0 1.6rem;
+  border-radius:18px;overflow:hidden;
+  box-shadow:0 16px 34px rgba(47,31,26,.25);
+}
+.venue__photo img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transform:scale(1.15);transition:transform 2.4s cubic-bezier(.2,.8,.2,1);
+}
+.venue__photo.in img{transform:scale(1)}
+
+.venue__card{
+  padding:1.6rem 1.4rem 1.8rem;border-radius:18px;
+  background:var(--paper);border:1px solid rgba(193,154,120,.5);
+  box-shadow:0 14px 30px rgba(47,31,26,.12);
+}
+.venue__row{display:flex;align-items:center;gap:1rem;text-align:left;margin-bottom:1.3rem}
+.venue__row svg{flex:none;width:34px;height:34px;fill:var(--caramel)}
+.venue__row small{
+  display:block;font-size:.75rem;font-weight:600;
+  letter-spacing:.3em;text-transform:uppercase;color:var(--caramel);
+}
+.venue__row p{font-size:1.45rem;line-height:1.25}
+
+/* ----- Botón general (se reutiliza) ----- */
+.btn{
+  position:relative;overflow:hidden;
+  display:inline-block;margin-top:.6rem;padding:.95rem 2.2rem;
+  border:0;border-radius:999px;cursor:pointer;
+  font:600 1rem/1 var(--font-serif);letter-spacing:.2em;text-transform:uppercase;
+  text-decoration:none;color:var(--paper);background:var(--brown);
+  box-shadow:0 10px 22px rgba(47,31,26,.3);
+  transition:transform .2s,box-shadow .2s;
+}
+.btn:active{transform:scale(.96);box-shadow:0 4px 10px rgba(47,31,26,.3)}
+.btn::after{
+  content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);
+  transform:skewX(-20deg);animation:shine 3.5s ease-in-out infinite;
+}
+
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
