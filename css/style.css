@@ -412,3 +412,30 @@ body.locked .music{display:none}
 .rsvp__done{animation:rise .8s ease both}
 .rsvp__done-title{font-family:var(--font-script);font-size:3.4rem;line-height:1.1;color:var(--brown)}
 .rsvp__done p+p{font-size:1.3rem;line-height:1.5;margin-top:.5rem}
+
+/* ----- Agregar al calendario ----- */
+.calendar-cta{background:var(--paper)}
+.cta__lead{font-size:1.3rem;line-height:1.5;margin:-1rem 0 1.6rem}
+.cta{display:flex;flex-direction:column;align-items:center;gap:.9rem}
+.cta .btn{margin:0;width:min(100%,300px);text-align:center}
+
+.btn--ghost{
+  color:var(--brown);background:transparent;
+  border:2px solid var(--brown);box-shadow:none;
+}
+.btn--ghost::after{display:none}
+
+/* ----- Pie de página ----- */
+.footer{
+  padding:3.5rem 1.5rem calc(5.5rem + env(safe-area-inset-bottom));
+  text-align:center;color:var(--paper);background:var(--brown);
+}
+.footer__mono{
+  width:78px;height:78px;margin:0 auto 1.4rem;
+  display:grid;place-items:center;border-radius:50%;
+  font-family:var(--font-script);font-size:2rem;color:var(--cream);
+  border:1.5px solid var(--caramel);
+}
+.footer__text{max-width:20rem;margin:0 auto 1.4rem;font-size:1.3rem;line-height:1.5;font-style:italic}
+.footer__names{font-family:var(--font-script);font-size:2.6rem;line-height:1.1;color:var(--cream)}
+.footer small{display:block;margin-top:.5rem;letter-spacing:.3em;opacity:.75}

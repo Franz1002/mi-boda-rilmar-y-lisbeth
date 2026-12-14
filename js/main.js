@@ -220,3 +220,59 @@ rsvpForm.addEventListener('submit', async (e) => {
     rsvpBtn.textContent = 'Confirmar asistencia';
   }
 });
+
+/* ----- Agregar al calendario ----- */
+const EVENT = {
+  title: 'Boda de Rilmar y Lisbeth',
+  start: '20270116T190000Z',   // 15:00 hora de Bolivia (UTC-4)
+  end:   '20270117T040000Z',   // 00:00 hora de Bolivia
+  place: 'Salón de eventos La Jarka',
+  maps:  'https://maps.app.goo.gl/422GLMXB7XAjkV9h9',
+};
+const details = `Ceremonia religiosa a las 15:00 y celebración. Ubicación: ${EVENT.maps}`;
+
+// Google Calendar (enlace directo)
+document.getElementById('gcal').href =
+  'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+  `&text=${encodeURIComponent(EVENT.title)}` +
+  `&dates=${EVENT.start}/${EVENT.end}` +
+  `&details=${encodeURIComponent(details)}` +
+  `&location=${encodeURIComponent(EVENT.place)}`;
+
+// Archivo .ics (iPhone, Outlook y otros)
+const icsEscape = (t) =>
+  t.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+
+document.getElementById('ics').addEventListener('click', () => {
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Boda Rilmar y Lisbeth//ES',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    'UID:boda-rilmar-lisbeth-20270116@invitacion',
+    `DTSTAMP:${stamp}`,
+    `DTSTART:${EVENT.start}`,
+    `DTEND:${EVENT.end}`,
+    `SUMMARY:${icsEscape(EVENT.title)}`,
+    `LOCATION:${icsEscape(EVENT.place)}`,
+    `DESCRIPTION:${icsEscape(details)}`,
+    'BEGIN:VALARM',
+    'TRIGGER:-P1D',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Mañana es la boda de Rilmar y Lisbeth',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'boda-rilmar-lisbeth.ics';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
