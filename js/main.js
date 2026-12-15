@@ -8,7 +8,6 @@ const WEDDING = {
   venue: 'Salón de eventos La Jarka',
   maps: 'https://maps.app.goo.gl/422GLMXB7XAjkV9h9',
   gallery: 'https://photos.app.goo.gl/UMYVJ3QU7gmjgiTY9',
-  // ⚠️ Reemplaza con tu URL de Apps Script (deploy > web app > anyone)
   rsvpEndpoint: 'https://script.google.com/macros/s/AKfycbzJ4kx84W3arAiJLyMnHBinfUdPcG80scgXjXKKiUqQtcLMKW2JP1O5lCnZG_oOqknUeQ/exec',
 };
 
@@ -35,7 +34,6 @@ function setPlaying(on) {
 const WAS_OPENED = sessionStorage.getItem('wedding-opened') === '1';
 
 if (WAS_OPENED && intro) {
-  // Ya abrió antes → fuera intro, body desbloqueado
   intro.remove();
   document.body.classList.remove('locked');
   document.dispatchEvent(new Event('invitation:opened'));
@@ -43,7 +41,7 @@ if (WAS_OPENED && intro) {
 }
 
 /* ============================================================
-   ABRIR SOBRE (solo si no se abrió antes)
+   ABRIR SOBRE
    ============================================================ */
 if (envelope && !opened) {
   envelope.addEventListener('click', () => {
@@ -58,7 +56,6 @@ if (envelope && !opened) {
     if (navigator.vibrate) navigator.vibrate(30);
     setTimeout(() => launchPetals(22), 900);
 
-    // 2.2s en vez de 3.2s → menos fricción en móvil
     setTimeout(() => {
       intro.classList.add('is-hidden');
       document.body.classList.remove('locked');
@@ -68,7 +65,7 @@ if (envelope && !opened) {
     }, 2200);
   });
 
-  // Destellos dorados
+  // Destellos dorados de fondo
   for (let i = 0; i < 16; i++) {
     const s = document.createElement('i');
     s.className = 'spark';
@@ -98,7 +95,7 @@ function launchPetals(count) {
 }
 
 /* ============================================================
-   THEME COLOR al abrir
+   THEME COLOR
    ============================================================ */
 const themeMeta = document.querySelector('meta[name="theme-color"]');
 document.addEventListener('invitation:opened', () => {
@@ -117,7 +114,6 @@ musicBtn.addEventListener('click', () => {
   }
 });
 
-// Pausa al salir de la pestaña, reanuda al volver si estaba sonando
 let wasPlaying = false;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -145,16 +141,15 @@ document.querySelectorAll('.reveal, .draw').forEach((el) => io.observe(el));
 /* ============================================================
    CALENDARIO DE ENERO 2027
    ============================================================ */
-const [YEAR, MONTH] = WEDDING.date.split('T')[0].split('-').map(Number);
-const EVENT_DAY = 16;
 const grid = document.getElementById('calendarGrid');
 
 ['D', 'L', 'M', 'M', 'J', 'V', 'S'].forEach((d) =>
   grid.insertAdjacentHTML('beforeend', `<span class="dow">${d}</span>`)
 );
 
-const firstWeekday = new Date(YEAR, MONTH - 1, 1).getDay();
-const daysInMonth  = new Date(YEAR, MONTH, 0).getDate();
+const YEAR = 2027, MONTH = 0, EVENT_DAY = 16;
+const firstWeekday = new Date(YEAR, MONTH, 1).getDay();
+const daysInMonth  = new Date(YEAR, MONTH + 1, 0).getDate();
 
 for (let i = 0; i < firstWeekday; i++) grid.insertAdjacentHTML('beforeend', '<span></span>');
 for (let d = 1; d <= daysInMonth; d++) {
@@ -200,12 +195,13 @@ function tick() {
   setValue(cd.s, pad(s % 60));
   return true;
 }
+
 if (tick()) {
   const timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
 }
 
 /* ============================================================
-   RSVP — contadores y envío
+   RSVP — contadores
    ============================================================ */
 document.querySelectorAll('.counter').forEach((counter) => {
   const out = counter.querySelector('output');
@@ -227,36 +223,10 @@ document.querySelectorAll('.counter').forEach((counter) => {
     if (navigator.vibrate) navigator.vibrate(10);
   });
 });
-
-const rsvpForm    = document.getElementById('rsvpForm');
-const rsvpError   = document.getElementById('rsvpError');
-const rsvpBtn     = document.getElementById('rsvpBtn');
-const rsvpCounts  = document.getElementById('rsvpCounts');
 
 /* ============================================================
-   RSVP — contadores y envío
+   RSVP — envío
    ============================================================ */
-document.querySelectorAll('.counter').forEach((counter) => {
-  const out = counter.querySelector('output');
-  const [minus, plus] = counter.querySelectorAll('button');
-  const min = +counter.dataset.min;
-  const max = +counter.dataset.max;
-
-  const render = (v) => {
-    out.textContent = v;
-    minus.disabled = v <= min;
-    plus.disabled  = v >= max;
-  };
-  render(+out.textContent);
-
-  counter.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    render(Math.min(max, Math.max(min, +out.textContent + +btn.dataset.step)));
-    if (navigator.vibrate) navigator.vibrate(10);
-  });
-});
-
 const rsvpForm  = document.getElementById('rsvpForm');
 const rsvpError = document.getElementById('rsvpError');
 const rsvpBtn   = document.getElementById('rsvpBtn');
@@ -329,62 +299,13 @@ rsvpForm.addEventListener('submit', async (e) => {
   }
 });
 
-rsvpForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  rsvpError.hidden = true;
-
-  const fd = new FormData(rsvpForm);
-
-  // Honeypot: si está lleno, es bot → fingir éxito y salir
-  if ((fd.get('web') || '').trim()) {
-    showThanks('amigo', 'si', 1, 0);
-    return;
-  }
-
-  const nombre  = (fd.get('nombre')  || '').trim();
-  const asiste  = fd.get('asiste')   || 'si';
-  const mensaje = (fd.get('mensaje') || '').trim();
-  const adultos = asiste === 'si' ? +document.getElementById('adultos').textContent : 0;
-  const ninos   = asiste === 'si' ? +document.getElementById('ninos').textContent   : 0;
-
-  if (nombre.length < 3) {
-    showError('Por favor escribe tu nombre (mínimo 3 letras).');
-    rsvpForm.nombre.focus();
-    return;
-  }
-
-  rsvpBtn.disabled = true;
-  rsvpBtn.textContent = 'Enviando…';
-
-  try {
-    // text/plain evita preflight CORS (Apps Script no soporta OPTIONS)
-    const res = await fetch(WEDDING.rsvpEndpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ nombre, asiste, adultos, ninos, mensaje }),
-    });
-
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-    const data = await res.json();
-    if (!data.ok) throw new Error(data.error || 'Error del servidor');
-
-    showThanks(nombre, asiste, adultos, ninos);
-  } catch (err) {
-    console.error('[RSVP]', err);
-    showError('No se pudo enviar. Revisa tu conexión e inténtalo de nuevo, o avísanos por WhatsApp.');
-    rsvpBtn.disabled = false;
-    rsvpBtn.textContent = 'Confirmar asistencia';
-  }
-});
-
 /* ============================================================
    AGREGAR AL CALENDARIO
    ============================================================ */
 const EVENT = {
   title: 'Boda de Rilmar y Lisbeth',
-  start: WEDDING.date.replace(/[-:]/g, '').split('.')[0].replace('T15:00:00-04:00', 'T190000Z'),
-  end:   '20270117T040000Z',
+  start: '20270116T190000Z',  // 15:00 Bolivia = 19:00 UTC
+  end:   '20270117T040000Z',  // 00:00 Bolivia del día siguiente
   place: WEDDING.venue,
   maps:  WEDDING.maps,
 };
@@ -453,28 +374,35 @@ if (shareGallery && navigator.share) {
    ICONOS POR SECCIÓN
    ============================================================ */
 const ICONS = {
-  heart:       '<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6.1 5c2 0 3.4 1.1 4.3 2.4h3.2C14.5 6.1 15.9 5 17.9 5c3.4 0 5.2 3.4 3.7 6.8C19.5 16.4 12 21 12 21z"/>',
-  calendar:    '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-  calendarPlus:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 13v5M9.5 15.5h5"/>',
-  pin:         '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
-  clock:       '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  shirt:       '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
-  camera:      '<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
-  mail:        '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
-  cross:       '<path d="M12 3v18M7 8h10"/>',
-  glass:       '<path d="M8 3h8l-.6 6a3.4 3.4 0 0 1-6.8 0L8 3z"/><path d="M12 12.4V20M8.5 21h7"/>',
-  dinner:      '<path d="M6 3v7a2 2 0 0 0 4 0V3M8 3v18"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
-  music:       '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
-  cake:        '<path d="M4 21h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7z"/><path d="M4 17c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 12V9M12 6.5c-.8-1-.8-2 0-3 .8 1 .8 2 0 3z"/>',
+  heart:        '<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6.1 5c2 0 3.4 1.1 4.3 2.4h3.2C14.5 6.1 15.9 5 17.9 5c3.4 0 5.2 3.4 3.7 6.8C19.5 16.4 12 21 12 21z"/>',
+  calendar:     '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  calendarPlus: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 13v5M9.5 15.5h5"/>',
+  pin:          '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  clock:        '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  shirt:        '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  camera:       '<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+  mail:         '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  cross:        '<path d="M12 3v18M7 8h10"/>',
+  glass:        '<path d="M8 3h8l-.6 6a3.4 3.4 0 0 1-6.8 0L8 3z"/><path d="M12 12.4V20M8.5 21h7"/>',
+  dinner:       '<path d="M6 3v7a2 2 0 0 0 4 0V3M8 3v18"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
+  music:        '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  cake:         '<path d="M4 21h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7z"/><path d="M4 17c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 12V9M12 6.5c-.8-1-.8-2 0-3 .8 1 .8 2 0 3z"/>',
 };
 
 const svg = (name) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 
 const SECTION_ICONS = {
-  '.parents':'heart', '#fecha':'calendar', '#lugar':'pin', '#itinerario':'clock',
-  '#vestimenta':'shirt', '#fotos':'camera', '#confirmar':'mail', '#agendar':'calendarPlus',
+  '.parents':    'heart',
+  '#fecha':      'calendar',
+  '#lugar':      'pin',
+  '#itinerario': 'clock',
+  '#vestimenta': 'shirt',
+  '#fotos':      'camera',
+  '#confirmar':  'mail',
+  '#agendar':    'calendarPlus',
 };
+
 Object.entries(SECTION_ICONS).forEach(([selector, name]) => {
   const title = document.querySelector(`${selector} .title`);
   if (!title) return;
@@ -488,7 +416,7 @@ document.querySelectorAll('.tl__item').forEach((li, i) => {
 });
 
 /* ============================================================
-   HERO: animación letra por letra + pétalos
+   HERO: animación letra por letra
    ============================================================ */
 const heroEl    = document.getElementById('inicio');
 const heroNames = heroEl.querySelector('.hero__names');
@@ -515,6 +443,7 @@ if (!reduceMotion) {
   heroNames.textContent = '';
   heroNames.append(first, ' ', amp, ' ', second);
 
+  // Pétalos suaves
   for (let i = 0; i < 8; i++) {
     const p = document.createElement('i');
     p.className = 'drift';
@@ -554,7 +483,6 @@ const quickNav     = document.getElementById('quickNav');
 const quickNavBtn  = document.getElementById('quickNavBtn');
 const quickNavMenu = document.getElementById('quickNavMenu');
 
-// Aparece cuando el hero sale del viewport
 const navObs = new IntersectionObserver(([entry]) => {
   quickNav.classList.toggle('visible', !entry.isIntersecting);
 }, { rootMargin: '0px 0px -30% 0px' });
@@ -573,7 +501,6 @@ quickNavMenu.addEventListener('click', (e) => {
   }
 });
 
-// Cerrar menú al tocar fuera
 document.addEventListener('click', (e) => {
   if (!quickNavMenu.hidden && !quickNav.contains(e.target)) {
     quickNavMenu.hidden = true;
@@ -582,16 +509,7 @@ document.addEventListener('click', (e) => {
 });
 
 /* ============================================================
-   PWA: Service Worker
-   ============================================================ */
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
-
-/* ============================================================
-   QR de galería (carga diferida)
+   QR DE GALERÍA (carga diferida)
    ============================================================ */
 function initQR() {
   const container = document.getElementById('qrFotos');
@@ -607,19 +525,29 @@ function initQR() {
   });
 }
 
-const qrObserver = new IntersectionObserver(([entry], obs) => {
-  if (!entry.isIntersecting) return;
-
-  if (typeof QRCode !== 'undefined') {
-    initQR();
-    obs.disconnect();
-    return;
-  }
-  const s = document.createElement('script');
-  s.src = 'https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs@master/qrcode.min.js';
-  s.onload = () => { initQR(); obs.disconnect(); };
-  document.head.appendChild(s);
-}, { rootMargin: '300px' });
-
 const gallerySection = document.getElementById('fotos');
-if (gallerySection) qrObserver.observe(gallerySection);
+if (gallerySection) {
+  const qrObserver = new IntersectionObserver(([entry], obs) => {
+    if (!entry.isIntersecting) return;
+
+    if (typeof QRCode !== 'undefined') {
+      initQR();
+      obs.disconnect();
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs@master/qrcode.min.js';
+    s.onload = () => { initQR(); obs.disconnect(); };
+    document.head.appendChild(s);
+  }, { rootMargin: '300px' });
+  qrObserver.observe(gallerySection);
+}
+
+/* ============================================================
+   PWA: Service Worker
+   ============================================================ */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
