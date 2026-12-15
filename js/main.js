@@ -15,8 +15,8 @@ envelope.addEventListener('click', () => {
     intro.classList.add('is-hidden');
     document.body.classList.remove('locked');
     document.dispatchEvent(new Event('invitation:opened'));
+    setTimeout(() => intro.remove(), 1200);
   }, 3200);
-});
 
 // Destellos dorados de fondo
 for (let i = 0; i < 22; i++) {
@@ -358,7 +358,7 @@ if (!reduceMotion) {
 
 // Pétalos suaves en la portada
 if (!reduceMotion) {
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 8; i++) {
     const p = document.createElement('i');
     p.className = 'drift';
     p.style.left = Math.random() * 100 + '%';
@@ -370,7 +370,8 @@ if (!reduceMotion) {
   }
 }
 
-// Barra de progreso + parallax de la portada
+
+// Barra de progreso
 const bar = document.createElement('div');
 bar.className = 'progress';
 document.body.appendChild(bar);
@@ -380,15 +381,8 @@ function onScroll() {
   if (ticking) return;
   ticking = true;
   requestAnimationFrame(() => {
-    const y = window.scrollY;
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
-
-    if (!reduceMotion && y < window.innerHeight) {
-      heroEl.style.setProperty('--py', `${y * 0.35}px`);
-      heroEl.style.setProperty('--cy', `${y * -0.15}px`);
-      heroEl.style.setProperty('--fo', Math.max(0, 1 - y / (window.innerHeight * 0.7)));
-    }
+    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
     ticking = false;
   });
 }
