@@ -5,7 +5,7 @@ const ASSETS = [
   './css/style.css',
   './js/main.js',
   './manifest.json',
-  './img/portada.jpg',
+  './img/portada.png',
   './img/foto3.jpeg',
   './img/salon.jpg',
   './audio/cancion.mp3',
