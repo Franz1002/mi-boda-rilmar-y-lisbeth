@@ -20,7 +20,7 @@
     <meta name="apple-mobile-web-app-title" content="R&L Boda">
     <link rel="apple-touch-icon" href="img/icon-192.png">
 
-    <!-- Preload imagen del hero (se ve al abrir el sobre) -->
+    <!-- Preload imagen del hero -->
     <link rel="preload" as="image" href="img/portada.jpg" fetchpriority="high">
 
     <!-- Open Graph -->
@@ -48,7 +48,6 @@
         href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;600&display=swap"
         rel="stylesheet">
 
-    <!-- Estilos -->
     <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -92,8 +91,8 @@
             <p class="lead reveal">Con inmensa alegría y gratitud queremos compartir con ustedes uno de los momentos más
                 importantes de nuestras vidas.</p>
             <figure class="arch reveal">
-                <img src="img/foto3.jpeg" alt="Rilmar y Lisbeth" width="900" height="1200" loading="lazy"
-                    decoding="async" onerror="this.remove()">
+                <img src="img/foto3.jpeg" alt="Rilmar y Lisbeth" width="900" height="1200"
+                    loading="lazy" decoding="async" onerror="this.remove()">
             </figure>
         </section>
 
@@ -141,8 +140,8 @@
             <h2 class="title reveal">Ceremonia religiosa y recepción</h2>
 
             <figure class="venue__photo reveal">
-                <img src="img/salon.jpg" alt="Salón de eventos La Jarka" width="1200" height="800" loading="lazy"
-                    decoding="async" onerror="this.parentElement.remove()">
+                <img src="img/salon.jpg" alt="Salón de eventos La Jarka" width="1200" height="800"
+                    loading="lazy" decoding="async" onerror="this.parentElement.remove()">
             </figure>
 
             <div class="venue__card reveal">
@@ -173,6 +172,7 @@
                 </a>
             </div>
         </section>
+        
 
         <section class="section schedule" id="itinerario">
             <h2 class="title reveal">Itinerario del día</h2>
@@ -252,8 +252,9 @@
             <form class="rsvp__form reveal" id="rsvpForm" novalidate>
                 <label class="field">
                     <span>Tu nombre completo o el de tu familia</span>
-                    <input type="text" name="nombre" autocomplete="name" autocapitalize="words" enterkeyhint="next"
-                        inputmode="text" maxlength="80" placeholder="Ej: Familia Pérez Gutiérrez" required>
+                    <input type="text" name="nombre" autocomplete="name" autocapitalize="words"
+                        enterkeyhint="next" inputmode="text" maxlength="80"
+                        placeholder="Ej: Familia Pérez Gutiérrez" required>
                 </label>
 
                 <div class="counter" data-min="1" data-max="10">
@@ -310,7 +311,6 @@
         <small>16 · 01 · 2027</small>
     </footer>
 
-    <!-- Menú rápido de secciones (solo móvil) -->
     <nav class="quick-nav" id="quickNav" aria-label="Ir a sección">
         <button class="quick-nav__btn" id="quickNavBtn" aria-expanded="false" aria-controls="quickNavMenu"
             aria-label="Menú de secciones">
@@ -338,7 +338,6 @@
         </svg>
     </button>
 
-    <!-- preload="none": NO descarga el audio hasta que se abre el sobre -->
     <audio id="song" src="audio/cancion.mp3" loop preload="none"></audio>
 
     <script src="js/main.js"></script>
