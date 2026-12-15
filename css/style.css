@@ -133,7 +133,12 @@ body.locked{overflow:hidden}
 @keyframes fall{to{transform:translate(var(--dx),115vh) rotate(540deg)}}
 
 @media (prefers-reduced-motion:reduce){
-  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
 }
 
 /* ----- Portada ----- */
@@ -512,3 +517,75 @@ body.locked .music{display:none}
   box-shadow:0 0 0 5px var(--paper);
 }
 .tl__icon svg{width:22px;height:22px}
+/* ===== Efectos ===== */
+
+/* Portada: parallax y contenido sobre los pétalos */
+.hero__bg{translate:0 var(--py,0px);will-change:translate}
+.hero__content{position:relative;z-index:1;translate:0 var(--cy,0px);opacity:var(--fo,1)}
+
+/* Nombres letra por letra */
+.hero__names{white-space:nowrap}
+.hero__names .ch{
+  display:inline-block;font-style:normal;
+  opacity:0;transform:translateY(.45em) rotate(-5deg);filter:blur(6px);
+}
+body:not(.locked) .hero__content>.hero__names{animation:none;opacity:1}
+body:not(.locked) .hero__names .ch{
+  animation:letter .9s cubic-bezier(.2,.8,.2,1) forwards;
+  animation-delay:calc(.7s + var(--i) * .1s);
+}
+@keyframes letter{to{opacity:1;transform:none;filter:blur(0)}}
+
+/* Pétalos de la portada */
+.drift{
+  position:absolute;top:-6%;z-index:0;pointer-events:none;
+  width:var(--sz);height:calc(var(--sz) * 1.3);
+  border-radius:80% 0 80% 0;background:rgba(239,217,176,.55);
+  opacity:0;animation:drift linear infinite;
+}
+body.locked .drift{animation-play-state:paused}
+@keyframes drift{
+  0%{opacity:0;transform:translate(0,-5vh) rotate(0)}
+  10%,90%{opacity:.9}
+  100%{opacity:0;transform:translate(var(--dx),105vh) rotate(480deg)}
+}
+
+/* Barra de progreso */
+.progress{
+  position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:3px;z-index:16;
+  transform:scaleX(0);transform-origin:left;pointer-events:none;
+  background:linear-gradient(90deg,var(--caramel),#e8cfa6,var(--caramel));
+  box-shadow:0 0 8px rgba(193,154,120,.8);
+}
+body.locked .progress{opacity:0}
+
+/* Marcos de las fotos */
+.arch{
+  position:relative;
+  box-shadow:0 0 0 7px var(--bg),0 0 0 8.5px var(--caramel),0 20px 40px rgba(47,31,26,.28);
+}
+.arch::after{
+  content:"";position:absolute;inset:10px;pointer-events:none;
+  border:1.5px solid rgba(253,246,234,.85);border-radius:999px 999px 6px 6px;
+}
+.venue__photo{
+  position:relative;
+  box-shadow:0 0 0 6px var(--bg),0 0 0 7.5px var(--caramel),0 16px 34px rgba(47,31,26,.25);
+}
+.venue__photo::after{
+  content:"";position:absolute;inset:10px;pointer-events:none;
+  border:1.5px solid rgba(253,246,234,.85);border-radius:10px;
+}
+
+/* Brillo dorado en los títulos */
+@supports (background-clip:text) or (-webkit-background-clip:text){
+  .title{
+    padding-block:.12em;
+    background:linear-gradient(100deg,var(--brown) 40%,var(--caramel) 50%,var(--brown) 60%);
+    background-size:250% 100%;background-position:100% 0;
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    animation:shimmer 6s ease-in-out infinite;
+  }
+}
+@keyframes shimmer{0%,55%{background-position:100% 0}100%{background-position:0 0}}

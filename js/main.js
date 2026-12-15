@@ -326,3 +326,77 @@ const TL_ICONS = ['cross', 'glass', 'heart', 'dinner', 'music', 'cake'];
 document.querySelectorAll('.tl__item').forEach((li, i) => {
   li.insertAdjacentHTML('afterbegin', `<span class="tl__icon">${svg(TL_ICONS[i])}</span>`);
 });
+
+/* ===== Efectos ===== */
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const heroEl = document.getElementById('inicio');
+const heroNames = heroEl.querySelector('.hero__names');
+
+// Nombres letra por letra
+if (!reduceMotion) {
+  let n = 0;
+  const letters = (text) => {
+    const frag = document.createDocumentFragment();
+    for (const c of text) {
+      const l = document.createElement('i');
+      l.className = 'ch';
+      l.style.setProperty('--i', n++);
+      l.textContent = c;
+      frag.appendChild(l);
+    }
+    return frag;
+  };
+  const first = letters('Rilmar');
+  const amp = document.createElement('span');
+  amp.appendChild(letters('&'));
+  const second = letters('Lisbeth');
+
+  heroNames.setAttribute('aria-label', 'Rilmar y Lisbeth');
+  heroNames.textContent = '';
+  heroNames.append(first, ' ', amp, ' ', second);
+}
+
+// Pétalos suaves en la portada
+if (!reduceMotion) {
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('i');
+    p.className = 'drift';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.setProperty('--sz', (8 + Math.random() * 10) + 'px');
+    p.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+    p.style.animationDuration = (9 + Math.random() * 8) + 's';
+    p.style.animationDelay = (-Math.random() * 14) + 's';
+    heroEl.appendChild(p);
+  }
+}
+
+// Barra de progreso + parallax de la portada
+const bar = document.createElement('div');
+bar.className = 'progress';
+document.body.appendChild(bar);
+
+let ticking = false;
+function onScroll() {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    const y = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+
+    if (!reduceMotion && y < window.innerHeight) {
+      heroEl.style.setProperty('--py', `${y * 0.35}px`);
+      heroEl.style.setProperty('--cy', `${y * -0.15}px`);
+      heroEl.style.setProperty('--fo', Math.max(0, 1 - y / (window.innerHeight * 0.7)));
+    }
+    ticking = false;
+  });
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+// La barra del navegador pasa a crema cuando se abre la invitación
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+document.addEventListener('invitation:opened', () => {
+  if (themeMeta) themeMeta.content = '#f7ecdc';
+});
