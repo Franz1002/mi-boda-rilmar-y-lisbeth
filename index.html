@@ -92,8 +92,8 @@
             <p class="lead reveal">Con inmensa alegría y gratitud queremos compartir con ustedes uno de los momentos más
                 importantes de nuestras vidas.</p>
             <figure class="arch reveal">
-                <img src="img/foto3.jpeg" alt="Rilmar y Lisbeth" width="900" height="1200"
-                    loading="lazy" decoding="async" onerror="this.remove()">
+                <img src="img/foto3.jpeg" alt="Rilmar y Lisbeth" width="900" height="1200" loading="lazy"
+                    decoding="async" onerror="this.remove()">
             </figure>
         </section>
 
@@ -141,8 +141,8 @@
             <h2 class="title reveal">Ceremonia religiosa y recepción</h2>
 
             <figure class="venue__photo reveal">
-                <img src="img/salon.jpg" alt="Salón de eventos La Jarka" width="1200" height="800"
-                    loading="lazy" decoding="async" onerror="this.parentElement.remove()">
+                <img src="img/salon.jpg" alt="Salón de eventos La Jarka" width="1200" height="800" loading="lazy"
+                    decoding="async" onerror="this.parentElement.remove()">
             </figure>
 
             <div class="venue__card reveal">
@@ -229,19 +229,19 @@
                     demás invitados.</p>
 
                 <a class="btn" href="https://photos.app.goo.gl/UMYVJ3QU7gmjgiTY9" target="_blank"
-                    rel="noopener noreferrer">Subir y ver fotos (Google)</a>
+                    rel="noopener noreferrer">Subir y ver fotos</a>
 
                 <button class="btn btn--ghost" id="shareGallery" type="button" hidden>
                     Compartir con otros invitados
                 </button>
 
-                <small>Para Google Photos necesitas una cuenta de Google.</small>
+                <small>Para subir fotos necesitas una cuenta de Google.</small>
 
                 <hr class="gallery__sep">
 
-                <p class="gallery__alt">¿No tienes cuenta de Google? También puedes subir tus fotos aquí sin registro:</p>
-                <a class="btn btn--ghost" href="https://weduploader.com/album/REEMPLAZA_CON_TU_LINK"
-                    target="_blank" rel="noopener noreferrer">Subir sin cuenta</a>
+                <p class="gallery__qr-label">Escanea con tu celular</p>
+                <div class="gallery__qr" id="qrFotos" aria-label="Código QR para la galería"></div>
+                <small>Apunta tu cámara aquí para ir directo a la galería.</small>
             </div>
         </section>
 
@@ -251,41 +251,26 @@
 
             <form class="rsvp__form reveal" id="rsvpForm" novalidate>
                 <label class="field">
-                    <span>Tu nombre (o el de tu familia)</span>
-                    <input type="text" name="nombre" autocomplete="name" autocapitalize="words"
-                        enterkeyhint="next" inputmode="text" maxlength="80"
-                        placeholder="Ej: Familia Pérez" required>
+                    <span>Tu nombre completo o el de tu familia</span>
+                    <input type="text" name="nombre" autocomplete="name" autocapitalize="words" enterkeyhint="next"
+                        inputmode="text" maxlength="80" placeholder="Ej: Familia Pérez Gutiérrez" required>
                 </label>
 
-                <fieldset class="rsvp__choice">
-                    <legend>¿Podrás acompañarnos?</legend>
-                    <label class="radio">
-                        <input type="radio" name="asiste" value="si" checked>
-                        <span>¡Sí, ahí estaré!</span>
-                    </label>
-                    <label class="radio">
-                        <input type="radio" name="asiste" value="no">
-                        <span>No podré asistir 😢</span>
-                    </label>
-                </fieldset>
-
-                <div id="rsvpCounts">
-                    <div class="counter" data-min="1" data-max="10">
-                        <b>Adultos</b>
-                        <div class="counter__ctrl">
-                            <button type="button" data-step="-1" aria-label="Menos adultos">−</button>
-                            <output id="adultos">1</output>
-                            <button type="button" data-step="1" aria-label="Más adultos">+</button>
-                        </div>
+                <div class="counter" data-min="1" data-max="10">
+                    <b>Adultos</b>
+                    <div class="counter__ctrl">
+                        <button type="button" data-step="-1" aria-label="Menos adultos">−</button>
+                        <output id="adultos">1</output>
+                        <button type="button" data-step="1" aria-label="Más adultos">+</button>
                     </div>
+                </div>
 
-                    <div class="counter" data-min="0" data-max="10">
-                        <b>Niños</b>
-                        <div class="counter__ctrl">
-                            <button type="button" data-step="-1" aria-label="Menos niños">−</button>
-                            <output id="ninos">0</output>
-                            <button type="button" data-step="1" aria-label="Más niños">+</button>
-                        </div>
+                <div class="counter" data-min="0" data-max="10">
+                    <b>Niños</b>
+                    <div class="counter__ctrl">
+                        <button type="button" data-step="-1" aria-label="Menos niños">−</button>
+                        <output id="ninos">0</output>
+                        <button type="button" data-step="1" aria-label="Más niños">+</button>
                     </div>
                 </div>
 

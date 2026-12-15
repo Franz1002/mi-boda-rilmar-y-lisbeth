@@ -233,12 +233,33 @@ const rsvpError   = document.getElementById('rsvpError');
 const rsvpBtn     = document.getElementById('rsvpBtn');
 const rsvpCounts  = document.getElementById('rsvpCounts');
 
-// Mostrar/ocultar contadores según "asiste"
-rsvpForm.addEventListener('change', (e) => {
-  if (e.target.name === 'asiste') {
-    rsvpCounts.hidden = e.target.value === 'no';
-  }
+/* ============================================================
+   RSVP — contadores y envío
+   ============================================================ */
+document.querySelectorAll('.counter').forEach((counter) => {
+  const out = counter.querySelector('output');
+  const [minus, plus] = counter.querySelectorAll('button');
+  const min = +counter.dataset.min;
+  const max = +counter.dataset.max;
+
+  const render = (v) => {
+    out.textContent = v;
+    minus.disabled = v <= min;
+    plus.disabled  = v >= max;
+  };
+  render(+out.textContent);
+
+  counter.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    render(Math.min(max, Math.max(min, +out.textContent + +btn.dataset.step)));
+    if (navigator.vibrate) navigator.vibrate(10);
+  });
 });
+
+const rsvpForm  = document.getElementById('rsvpForm');
+const rsvpError = document.getElementById('rsvpError');
+const rsvpBtn   = document.getElementById('rsvpBtn');
 
 function showError(msg) {
   rsvpError.textContent = msg;
@@ -246,20 +267,67 @@ function showError(msg) {
   rsvpError.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-function showThanks(nombre, asiste, adultos, ninos) {
-  let msg;
-  if (asiste === 'no') {
-    msg = `${nombre}, gracias por avisarnos. Te vamos a extrañar. 💛`;
-  } else {
-    const partes = [`${adultos} ${adultos === 1 ? 'adulto' : 'adultos'}`];
-    if (ninos) partes.push(`${ninos} ${ninos === 1 ? 'niño' : 'niños'}`);
-    msg = `${nombre}, recibimos tu confirmación para ${partes.join(' y ')}. ¡Nos vemos el 16 de enero!`;
-  }
-  document.getElementById('rsvpDoneText').textContent = msg;
+function showThanks(nombre, adultos, ninos) {
+  const partes = [`${adultos} ${adultos === 1 ? 'adulto' : 'adultos'}`];
+  if (ninos) partes.push(`${ninos} ${ninos === 1 ? 'niño' : 'niños'}`);
+  document.getElementById('rsvpDoneText').textContent =
+    `${nombre}, recibimos tu confirmación para ${partes.join(' y ')}. ¡Nos vemos el 16 de enero!`;
   rsvpForm.hidden = true;
   document.getElementById('rsvpDone').hidden = false;
-  if (asiste === 'si') launchPetals(24);
+  launchPetals(24);
 }
+
+rsvpForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  rsvpError.hidden = true;
+
+  const fd = new FormData(rsvpForm);
+
+  // Honeypot: si está lleno, es bot → finge éxito
+  if ((fd.get('web') || '').trim()) {
+    showThanks('amigo', 1, 0);
+    return;
+  }
+
+  const nombre  = (fd.get('nombre')  || '').trim().replace(/\s+/g, ' ');
+  const mensaje = (fd.get('mensaje') || '').trim();
+  const adultos = +document.getElementById('adultos').textContent;
+  const ninos   = +document.getElementById('ninos').textContent;
+
+  if (nombre.length < 3) {
+    showError('Por favor escribe tu nombre completo (mínimo 3 letras).');
+    rsvpForm.nombre.focus();
+    return;
+  }
+
+  rsvpBtn.disabled = true;
+  rsvpBtn.textContent = 'Enviando…';
+
+  try {
+    const res = await fetch(WEDDING.rsvpEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ nombre, adultos, ninos, mensaje }),
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const data = await res.json();
+    if (!data.ok) {
+      showError(data.message || 'No se pudo enviar. Intenta de nuevo.');
+      rsvpBtn.disabled = false;
+      rsvpBtn.textContent = 'Confirmar asistencia';
+      return;
+    }
+
+    showThanks(nombre, adultos, ninos);
+  } catch (err) {
+    console.error('[RSVP]', err);
+    showError('No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.');
+    rsvpBtn.disabled = false;
+    rsvpBtn.textContent = 'Confirmar asistencia';
+  }
+});
 
 rsvpForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -521,3 +589,37 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+
+/* ============================================================
+   QR de galería (carga diferida)
+   ============================================================ */
+function initQR() {
+  const container = document.getElementById('qrFotos');
+  if (!container || typeof QRCode === 'undefined') return;
+
+  new QRCode(container, {
+    text: WEDDING.gallery,
+    width: 220,
+    height: 220,
+    colorDark: '#2f1f1a',
+    colorLight: '#fffaf1',
+    correctLevel: QRCode.CorrectLevel.M,
+  });
+}
+
+const qrObserver = new IntersectionObserver(([entry], obs) => {
+  if (!entry.isIntersecting) return;
+
+  if (typeof QRCode !== 'undefined') {
+    initQR();
+    obs.disconnect();
+    return;
+  }
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs@master/qrcode.min.js';
+  s.onload = () => { initQR(); obs.disconnect(); };
+  document.head.appendChild(s);
+}, { rootMargin: '300px' });
+
+const gallerySection = document.getElementById('fotos');
+if (gallerySection) qrObserver.observe(gallerySection);
