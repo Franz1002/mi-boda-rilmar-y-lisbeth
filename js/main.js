@@ -2,7 +2,7 @@
    CONFIGURACIÓN CENTRAL
    ============================================================ */
 const WEDDING = {
-  date: '2027-01-16T15:00:00-04:00',  // hora Bolivia (UTC-4)
+  date: '2027-01-16T15:30:00-04:00',  // hora Bolivia (UTC-4)
   end:  '2027-01-16T23:59:00-04:00',
   tz:   'America/La_Paz',
   venue: 'Salón de eventos La Jarka',
@@ -309,7 +309,7 @@ const EVENT = {
   place: WEDDING.venue,
   maps:  WEDDING.maps,
 };
-const details = `Ceremonia religiosa a las 15:00 y celebración. Ubicación: ${EVENT.maps}`;
+const details = `Ceremonia religiosa a las 15:30 y celebración. Ubicación: ${EVENT.maps}`;
 
 document.getElementById('gcal').href =
   'https://calendar.google.com/calendar/render?action=TEMPLATE' +
