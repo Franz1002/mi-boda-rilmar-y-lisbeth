@@ -1,35 +1,89 @@
-const intro = document.getElementById('intro');
-const envelope = document.getElementById('envelope');
+/* ============================================================
+   CONFIGURACIÓN CENTRAL
+   ============================================================ */
+const WEDDING = {
+  date: '2027-01-16T15:00:00-04:00',  // hora Bolivia (UTC-4)
+  end:  '2027-01-16T23:59:00-04:00',
+  tz:   'America/La_Paz',
+  venue: 'Salón de eventos La Jarka',
+  maps: 'https://maps.app.goo.gl/422GLMXB7XAjkV9h9',
+  gallery: 'https://photos.app.goo.gl/UMYVJ3QU7gmjgiTY9',
+  // ⚠️ Reemplaza con tu URL de Apps Script (deploy > web app > anyone)
+  rsvpEndpoint: 'https://script.google.com/macros/s/AKfycbzJ4kx84W3arAiJLyMnHBinfUdPcG80scgXjXKKiUqQtcLMKW2JP1O5lCnZG_oOqknUeQ/exec',
+};
+
+/* ============================================================
+   ELEMENTOS
+   ============================================================ */
+const intro     = document.getElementById('intro');
+const envelope  = document.getElementById('envelope');
+const song      = document.getElementById('song');
+const musicBtn  = document.getElementById('music');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 let opened = false;
+song.volume = 0.7;
 
-envelope.addEventListener('click', () => {
-  if (opened) return;
-  opened = true;
-
-  intro.classList.add('opening');
-  envelope.classList.add('open');
-  if (navigator.vibrate) navigator.vibrate(30);
-  setTimeout(() => launchPetals(22), 900);
-
-  setTimeout(() => {
-    intro.classList.add('is-hidden');
-    document.body.classList.remove('locked');
-    document.dispatchEvent(new Event('invitation:opened'));
-    setTimeout(() => intro.remove(), 1200);
-  }, 3200);
-
-// Destellos dorados de fondo
-for (let i = 0; i < 22; i++) {
-  const s = document.createElement('i');
-  s.className = 'spark';
-  s.style.left = Math.random() * 100 + '%';
-  s.style.top = Math.random() * 100 + '%';
-  s.style.setProperty('--s', (3 + Math.random() * 5) + 'px');
-  s.style.animationDelay = (Math.random() * 4) + 's';
-  s.style.animationDuration = (3 + Math.random() * 3) + 's';
-  intro.appendChild(s);
+function setPlaying(on) {
+  musicBtn.classList.toggle('playing', on);
+  musicBtn.setAttribute('aria-pressed', String(on));
 }
 
+/* ============================================================
+   INTRO: saltar si ya se abrió (sessionStorage)
+   ============================================================ */
+const WAS_OPENED = sessionStorage.getItem('wedding-opened') === '1';
+
+if (WAS_OPENED && intro) {
+  // Ya abrió antes → fuera intro, body desbloqueado
+  intro.remove();
+  document.body.classList.remove('locked');
+  document.dispatchEvent(new Event('invitation:opened'));
+  opened = true;
+}
+
+/* ============================================================
+   ABRIR SOBRE (solo si no se abrió antes)
+   ============================================================ */
+if (envelope && !opened) {
+  envelope.addEventListener('click', () => {
+    if (opened) return;
+    opened = true;
+
+    // Música arranca en el mismo gesto (los móviles lo exigen)
+    song.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+
+    intro.classList.add('opening');
+    envelope.classList.add('open');
+    if (navigator.vibrate) navigator.vibrate(30);
+    setTimeout(() => launchPetals(22), 900);
+
+    // 2.2s en vez de 3.2s → menos fricción en móvil
+    setTimeout(() => {
+      intro.classList.add('is-hidden');
+      document.body.classList.remove('locked');
+      sessionStorage.setItem('wedding-opened', '1');
+      document.dispatchEvent(new Event('invitation:opened'));
+      setTimeout(() => intro.remove(), 900);
+    }, 2200);
+  });
+
+  // Destellos dorados
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement('i');
+    s.className = 'spark';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top  = Math.random() * 100 + '%';
+    s.style.setProperty('--s', (3 + Math.random() * 5) + 'px');
+    s.style.animationDelay    = (Math.random() * 4) + 's';
+    s.style.animationDuration = (3 + Math.random() * 3) + 's';
+    intro.appendChild(s);
+  }
+}
+
+/* ============================================================
+   PÉTALOS
+   ============================================================ */
 function launchPetals(count) {
   for (let i = 0; i < count; i++) {
     const p = document.createElement('span');
@@ -37,27 +91,23 @@ function launchPetals(count) {
     p.style.left = Math.random() * 100 + 'vw';
     p.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
     p.style.animationDuration = (4 + Math.random() * 3) + 's';
-    p.style.animationDelay = (Math.random() * 1.2) + 's';
+    p.style.animationDelay    = (Math.random() * 1.2) + 's';
     document.body.appendChild(p);
     setTimeout(() => p.remove(), 8500);
   }
 }
 
-/* ----- Música ----- */
-const song = document.getElementById('song');
-const musicBtn = document.getElementById('music');
-song.volume = 0.7;
-
-function setPlaying(on) {
-  musicBtn.classList.toggle('playing', on);
-  musicBtn.setAttribute('aria-pressed', on);
-}
-
-// Arranca dentro del mismo toque del sobre (los celulares lo exigen)
-envelope.addEventListener('click', () => {
-  song.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+/* ============================================================
+   THEME COLOR al abrir
+   ============================================================ */
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+document.addEventListener('invitation:opened', () => {
+  if (themeMeta) themeMeta.content = '#f7ecdc';
 });
 
+/* ============================================================
+   MÚSICA
+   ============================================================ */
 musicBtn.addEventListener('click', () => {
   if (song.paused) {
     song.play().then(() => setPlaying(true)).catch(() => {});
@@ -67,7 +117,7 @@ musicBtn.addEventListener('click', () => {
   }
 });
 
-// Si salen de la app, pausa; al volver, reanuda si estaba sonando
+// Pausa al salir de la pestaña, reanuda al volver si estaba sonando
 let wasPlaying = false;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -78,7 +128,9 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-/* ----- Aparecer al hacer scroll ----- */
+/* ============================================================
+   REVEAL ON SCROLL
+   ============================================================ */
 const io = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (entry.isIntersecting) {
@@ -89,16 +141,20 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
 
 document.querySelectorAll('.reveal, .draw').forEach((el) => io.observe(el));
-/* ----- Calendario de enero 2027 ----- */
-const YEAR = 2027, MONTH = 0, EVENT_DAY = 16; // MONTH 0 = enero
+
+/* ============================================================
+   CALENDARIO DE ENERO 2027
+   ============================================================ */
+const [YEAR, MONTH] = WEDDING.date.split('T')[0].split('-').map(Number);
+const EVENT_DAY = 16;
 const grid = document.getElementById('calendarGrid');
 
 ['D', 'L', 'M', 'M', 'J', 'V', 'S'].forEach((d) =>
   grid.insertAdjacentHTML('beforeend', `<span class="dow">${d}</span>`)
 );
 
-const firstWeekday = new Date(YEAR, MONTH, 1).getDay();
-const daysInMonth = new Date(YEAR, MONTH + 1, 0).getDate();
+const firstWeekday = new Date(YEAR, MONTH - 1, 1).getDay();
+const daysInMonth  = new Date(YEAR, MONTH, 0).getDate();
 
 for (let i = 0; i < firstWeekday; i++) grid.insertAdjacentHTML('beforeend', '<span></span>');
 for (let d = 1; d <= daysInMonth; d++) {
@@ -110,8 +166,10 @@ for (let d = 1; d <= daysInMonth; d++) {
   );
 }
 
-/* ----- Cuenta regresiva (hora de Bolivia, UTC-4) ----- */
-const TARGET = new Date('2027-01-16T15:00:00-04:00').getTime();
+/* ============================================================
+   CUENTA REGRESIVA
+   ============================================================ */
+const TARGET = new Date(WEDDING.date).getTime();
 const cd = {
   d: document.getElementById('cd-d'),
   h: document.getElementById('cd-h'),
@@ -124,19 +182,17 @@ function setValue(el, value) {
   if (el.textContent === value) return;
   el.textContent = value;
   el.classList.remove('pop');
-  void el.offsetWidth; // reinicia la animación
+  void el.offsetWidth;
   el.classList.add('pop');
 }
 
 function tick() {
   const diff = TARGET - Date.now();
-
   if (diff <= 0) {
     document.getElementById('countdown').hidden = true;
     document.getElementById('cd-done').hidden = false;
     return false;
   }
-
   const s = Math.floor(diff / 1000);
   setValue(cd.d, pad(Math.floor(s / 86400)));
   setValue(cd.h, pad(Math.floor((s % 86400) / 3600)));
@@ -144,15 +200,13 @@ function tick() {
   setValue(cd.s, pad(s % 60));
   return true;
 }
-
 if (tick()) {
   const timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
 }
 
-/* ----- Confirmar asistencia ----- */
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzJ4kx84W3arAiJLyMnHBinfUdPcG80scgXjXKKiUqQtcLMKW2JP1O5lCnZG_oOqknUeQ/exec';
-
-// Botones − / +
+/* ============================================================
+   RSVP — contadores y envío
+   ============================================================ */
 document.querySelectorAll('.counter').forEach((counter) => {
   const out = counter.querySelector('output');
   const [minus, plus] = counter.querySelectorAll('button');
@@ -162,7 +216,7 @@ document.querySelectorAll('.counter').forEach((counter) => {
   const render = (v) => {
     out.textContent = v;
     minus.disabled = v <= min;
-    plus.disabled = v >= max;
+    plus.disabled  = v >= max;
   };
   render(+out.textContent);
 
@@ -174,44 +228,60 @@ document.querySelectorAll('.counter').forEach((counter) => {
   });
 });
 
-// Envío del formulario
-const rsvpForm = document.getElementById('rsvpForm');
-const rsvpError = document.getElementById('rsvpError');
-const rsvpBtn = document.getElementById('rsvpBtn');
+const rsvpForm    = document.getElementById('rsvpForm');
+const rsvpError   = document.getElementById('rsvpError');
+const rsvpBtn     = document.getElementById('rsvpBtn');
+const rsvpCounts  = document.getElementById('rsvpCounts');
+
+// Mostrar/ocultar contadores según "asiste"
+rsvpForm.addEventListener('change', (e) => {
+  if (e.target.name === 'asiste') {
+    rsvpCounts.hidden = e.target.value === 'no';
+  }
+});
 
 function showError(msg) {
   rsvpError.textContent = msg;
   rsvpError.hidden = false;
+  rsvpError.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-function showThanks(nombre, adultos, ninos) {
-  const partes = [`${adultos} ${adultos === 1 ? 'adulto' : 'adultos'}`];
-  if (ninos) partes.push(`${ninos} ${ninos === 1 ? 'niño' : 'niños'}`);
-
-  document.getElementById('rsvpDoneText').textContent =
-    `${nombre}, recibimos tu confirmación para ${partes.join(' y ')}. ¡Nos vemos el 16 de enero!`;
+function showThanks(nombre, asiste, adultos, ninos) {
+  let msg;
+  if (asiste === 'no') {
+    msg = `${nombre}, gracias por avisarnos. Te vamos a extrañar. 💛`;
+  } else {
+    const partes = [`${adultos} ${adultos === 1 ? 'adulto' : 'adultos'}`];
+    if (ninos) partes.push(`${ninos} ${ninos === 1 ? 'niño' : 'niños'}`);
+    msg = `${nombre}, recibimos tu confirmación para ${partes.join(' y ')}. ¡Nos vemos el 16 de enero!`;
+  }
+  document.getElementById('rsvpDoneText').textContent = msg;
   rsvpForm.hidden = true;
   document.getElementById('rsvpDone').hidden = false;
-  launchPetals(24);
+  if (asiste === 'si') launchPetals(24);
 }
 
 rsvpForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   rsvpError.hidden = true;
 
-  const nombre = rsvpForm.nombre.value.trim();
-  const mensaje = rsvpForm.mensaje.value.trim();
-  const adultos = +document.getElementById('adultos').textContent;
-  const ninos = +document.getElementById('ninos').textContent;
+  const fd = new FormData(rsvpForm);
 
-  if (rsvpForm.web.value) return;                 // trampa para bots
-  if (nombre.length < 3) {
-    showError('Por favor escribe tu nombre.');
-    rsvpForm.nombre.focus();
+  // Honeypot: si está lleno, es bot → fingir éxito y salir
+  if ((fd.get('web') || '').trim()) {
+    showThanks('amigo', 'si', 1, 0);
     return;
   }
-  if (SCRIPT_URL.includes('PEGA_AQUI')) {
-    showError('Falta conectar el formulario con Google Sheets.');
+
+  const nombre  = (fd.get('nombre')  || '').trim();
+  const asiste  = fd.get('asiste')   || 'si';
+  const mensaje = (fd.get('mensaje') || '').trim();
+  const adultos = asiste === 'si' ? +document.getElementById('adultos').textContent : 0;
+  const ninos   = asiste === 'si' ? +document.getElementById('ninos').textContent   : 0;
+
+  if (nombre.length < 3) {
+    showError('Por favor escribe tu nombre (mínimo 3 letras).');
+    rsvpForm.nombre.focus();
     return;
   }
 
@@ -219,31 +289,39 @@ rsvpForm.addEventListener('submit', async (e) => {
   rsvpBtn.textContent = 'Enviando…';
 
   try {
-    // no-cors: Google no devuelve respuesta legible, pero el dato sí se guarda
-    await fetch(SCRIPT_URL, {
+    // text/plain evita preflight CORS (Apps Script no soporta OPTIONS)
+    const res = await fetch(WEDDING.rsvpEndpoint, {
       method: 'POST',
-      mode: 'no-cors',
-      body: new URLSearchParams({ nombre, adultos, ninos, mensaje }),
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ nombre, asiste, adultos, ninos, mensaje }),
     });
-    showThanks(nombre, adultos, ninos);
-  } catch {
-    showError('No se pudo enviar. Revisa tu conexión e inténtalo otra vez.');
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Error del servidor');
+
+    showThanks(nombre, asiste, adultos, ninos);
+  } catch (err) {
+    console.error('[RSVP]', err);
+    showError('No se pudo enviar. Revisa tu conexión e inténtalo de nuevo, o avísanos por WhatsApp.');
     rsvpBtn.disabled = false;
     rsvpBtn.textContent = 'Confirmar asistencia';
   }
 });
 
-/* ----- Agregar al calendario ----- */
+/* ============================================================
+   AGREGAR AL CALENDARIO
+   ============================================================ */
 const EVENT = {
   title: 'Boda de Rilmar y Lisbeth',
-  start: '20270116T190000Z',   // 15:00 hora de Bolivia (UTC-4)
-  end:   '20270117T040000Z',   // 00:00 hora de Bolivia
-  place: 'Salón de eventos La Jarka',
-  maps:  'https://maps.app.goo.gl/422GLMXB7XAjkV9h9',
+  start: WEDDING.date.replace(/[-:]/g, '').split('.')[0].replace('T15:00:00-04:00', 'T190000Z'),
+  end:   '20270117T040000Z',
+  place: WEDDING.venue,
+  maps:  WEDDING.maps,
 };
 const details = `Ceremonia religiosa a las 15:00 y celebración. Ubicación: ${EVENT.maps}`;
 
-// Google Calendar (enlace directo)
 document.getElementById('gcal').href =
   'https://calendar.google.com/calendar/render?action=TEMPLATE' +
   `&text=${encodeURIComponent(EVENT.title)}` +
@@ -251,7 +329,6 @@ document.getElementById('gcal').href =
   `&details=${encodeURIComponent(details)}` +
   `&location=${encodeURIComponent(EVENT.place)}`;
 
-// Archivo .ics (iPhone, Outlook y otros)
 const icsEscape = (t) =>
   t.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 
@@ -289,27 +366,43 @@ document.getElementById('ics').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
-/* ----- Iconos ----- */
+/* ============================================================
+   COMPARTIR GALERÍA (Web Share API)
+   ============================================================ */
+const shareGallery = document.getElementById('shareGallery');
+if (shareGallery && navigator.share) {
+  shareGallery.hidden = false;
+  shareGallery.addEventListener('click', () => {
+    navigator.share({
+      title: 'Fotos de la boda de Rilmar y Lisbeth',
+      text: 'Sube tus fotos aquí 💛',
+      url: WEDDING.gallery,
+    }).catch(() => {});
+  });
+}
+
+/* ============================================================
+   ICONOS POR SECCIÓN
+   ============================================================ */
 const ICONS = {
-  heart:'<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6.1 5c2 0 3.4 1.1 4.3 2.4h3.2C14.5 6.1 15.9 5 17.9 5c3.4 0 5.2 3.4 3.7 6.8C19.5 16.4 12 21 12 21z"/>',
-  calendar:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  heart:       '<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6.1 5c2 0 3.4 1.1 4.3 2.4h3.2C14.5 6.1 15.9 5 17.9 5c3.4 0 5.2 3.4 3.7 6.8C19.5 16.4 12 21 12 21z"/>',
+  calendar:    '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   calendarPlus:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 13v5M9.5 15.5h5"/>',
-  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
-  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  shirt:'<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
-  camera:'<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
-  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
-  cross:'<path d="M12 3v18M7 8h10"/>',
-  glass:'<path d="M8 3h8l-.6 6a3.4 3.4 0 0 1-6.8 0L8 3z"/><path d="M12 12.4V20M8.5 21h7"/>',
-  dinner:'<path d="M6 3v7a2 2 0 0 0 4 0V3M8 3v18"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
-  music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
-  cake:'<path d="M4 21h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7z"/><path d="M4 17c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 12V9M12 6.5c-.8-1-.8-2 0-3 .8 1 .8 2 0 3z"/>',
+  pin:         '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  clock:       '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  shirt:       '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  camera:      '<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+  mail:        '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  cross:       '<path d="M12 3v18M7 8h10"/>',
+  glass:       '<path d="M8 3h8l-.6 6a3.4 3.4 0 0 1-6.8 0L8 3z"/><path d="M12 12.4V20M8.5 21h7"/>',
+  dinner:      '<path d="M6 3v7a2 2 0 0 0 4 0V3M8 3v18"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
+  music:       '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  cake:        '<path d="M4 21h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7z"/><path d="M4 17c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 12V9M12 6.5c-.8-1-.8-2 0-3 .8 1 .8 2 0 3z"/>',
 };
 
 const svg = (name) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 
-// Icono encima del título de cada sección
 const SECTION_ICONS = {
   '.parents':'heart', '#fecha':'calendar', '#lugar':'pin', '#itinerario':'clock',
   '#vestimenta':'shirt', '#fotos':'camera', '#confirmar':'mail', '#agendar':'calendarPlus',
@@ -321,18 +414,17 @@ Object.entries(SECTION_ICONS).forEach(([selector, name]) => {
   io.observe(title.previousElementSibling);
 });
 
-// Un icono por cada hora del itinerario
 const TL_ICONS = ['cross', 'glass', 'heart', 'dinner', 'music', 'cake'];
 document.querySelectorAll('.tl__item').forEach((li, i) => {
   li.insertAdjacentHTML('afterbegin', `<span class="tl__icon">${svg(TL_ICONS[i])}</span>`);
 });
 
-/* ===== Efectos ===== */
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const heroEl = document.getElementById('inicio');
+/* ============================================================
+   HERO: animación letra por letra + pétalos
+   ============================================================ */
+const heroEl    = document.getElementById('inicio');
 const heroNames = heroEl.querySelector('.hero__names');
 
-// Nombres letra por letra
 if (!reduceMotion) {
   let n = 0;
   const letters = (text) => {
@@ -346,18 +438,15 @@ if (!reduceMotion) {
     }
     return frag;
   };
-  const first = letters('Rilmar');
-  const amp = document.createElement('span');
+  const first  = letters('Rilmar');
+  const amp    = document.createElement('span');
   amp.appendChild(letters('&'));
   const second = letters('Lisbeth');
 
   heroNames.setAttribute('aria-label', 'Rilmar y Lisbeth');
   heroNames.textContent = '';
   heroNames.append(first, ' ', amp, ' ', second);
-}
 
-// Pétalos suaves en la portada
-if (!reduceMotion) {
   for (let i = 0; i < 8; i++) {
     const p = document.createElement('i');
     p.className = 'drift';
@@ -365,13 +454,14 @@ if (!reduceMotion) {
     p.style.setProperty('--sz', (8 + Math.random() * 10) + 'px');
     p.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
     p.style.animationDuration = (9 + Math.random() * 8) + 's';
-    p.style.animationDelay = (-Math.random() * 14) + 's';
+    p.style.animationDelay    = (-Math.random() * 14) + 's';
     heroEl.appendChild(p);
   }
 }
 
-
-// Barra de progreso
+/* ============================================================
+   BARRA DE PROGRESO
+   ============================================================ */
 const bar = document.createElement('div');
 bar.className = 'progress';
 document.body.appendChild(bar);
@@ -389,8 +479,45 @@ function onScroll() {
 window.addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
-// La barra del navegador pasa a crema cuando se abre la invitación
-const themeMeta = document.querySelector('meta[name="theme-color"]');
-document.addEventListener('invitation:opened', () => {
-  if (themeMeta) themeMeta.content = '#f7ecdc';
+/* ============================================================
+   MENÚ RÁPIDO MÓVIL
+   ============================================================ */
+const quickNav     = document.getElementById('quickNav');
+const quickNavBtn  = document.getElementById('quickNavBtn');
+const quickNavMenu = document.getElementById('quickNavMenu');
+
+// Aparece cuando el hero sale del viewport
+const navObs = new IntersectionObserver(([entry]) => {
+  quickNav.classList.toggle('visible', !entry.isIntersecting);
+}, { rootMargin: '0px 0px -30% 0px' });
+navObs.observe(heroEl);
+
+quickNavBtn.addEventListener('click', () => {
+  const isOpen = !quickNavMenu.hidden;
+  quickNavMenu.hidden = isOpen;
+  quickNavBtn.setAttribute('aria-expanded', String(!isOpen));
 });
+
+quickNavMenu.addEventListener('click', (e) => {
+  if (e.target.tagName === 'A') {
+    quickNavMenu.hidden = true;
+    quickNavBtn.setAttribute('aria-expanded', 'false');
+  }
+});
+
+// Cerrar menú al tocar fuera
+document.addEventListener('click', (e) => {
+  if (!quickNavMenu.hidden && !quickNav.contains(e.target)) {
+    quickNavMenu.hidden = true;
+    quickNavBtn.setAttribute('aria-expanded', 'false');
+  }
+});
+
+/* ============================================================
+   PWA: Service Worker
+   ============================================================ */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
