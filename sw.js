@@ -1,8 +1,8 @@
 const PREFIX = 'boda-invitacion1-';        // distinto al de la otra invitación
-const CACHE = PREFIX + 'v1';             // súbelo a v2, v3… cuando publiques cambios
+const CACHE = PREFIX + 'v2';             // súbelo a v2, v3… cuando publiques cambios
 const ASSETS = [
   './', './index.html', './css/style.css', './js/main.js', './manifest.json',
-  './img/portada.png', './img/foto3.jpeg', './img/salon.jpg',
+  './img/portada-fondo.jpg', './img/foto3.jpeg', './img/salon.jpg',
 ];
 
 self.addEventListener('install', (e) => {
